@@ -321,7 +321,7 @@ const /** @type {esbuild.Plugin} */ plugin = {
 								4,
 							)
 							.replace(
-								/let fileList = .+?return result;\n\}/su,
+								/const entries = .+?return result;\n\}/su,
 								'}',
 							)
 							.replace(
