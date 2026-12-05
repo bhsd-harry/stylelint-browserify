@@ -246,7 +246,7 @@ const /** @type {esbuild.Plugin} */ plugin = {
 					case 'lintSource':
 						contents
 							.replace(
-								/^([ \t]+)if \(options\.cache\) \{.+?^\1\}$/msu,
+								/^([ \t]+)if \(options\.cache && .+\) \{[\s\S]+?^\1\}$/mu,
 								'',
 							)
 							.replace(

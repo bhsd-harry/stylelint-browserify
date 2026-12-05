@@ -19,6 +19,7 @@
 			"tagNamePreference": {
 				"augments": "extends"
 			},
+			"ignoreInternal": true,
 			"ignorePrivate": true
 		}
 	},
@@ -421,6 +422,17 @@
 		"promise/prefer-await-to-then": "error",
 		"promise/spec-only": "error",
 		"jsdoc/check-tag-names": "warn",
+		"jsdoc/no-bad-blocks": [
+			"warn",
+			{
+				"preventAllMultiAsteriskBlocks": true
+			}
+		],
+		"jsdoc/require-asterisk-prefix": "warn",
+		"jsdoc/require-hyphen-before-param-description": [
+			"warn",
+			"never"
+		],
 		"jsdoc/require-param-description": "warn",
 		"jsdoc/require-param-name": "warn",
 		"jsdoc/require-param": [
@@ -557,7 +569,6 @@
 						"builtinGlobals": true
 					}
 				],
-				"no-unused-private-class-members": "off",
 				"no-use-before-define": [
 					"error",
 					{

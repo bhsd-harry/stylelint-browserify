@@ -89,6 +89,33 @@ testRule({
 			code: 'a { background: red; background-color: blue; }',
 			description: 'shorthand then longhand with different values (not redundant)',
 		},
+		{
+			code: 'a { border-width: 0 1px; border-style: solid; border-color: red; }',
+		},
+		{
+			code: 'a { border-width: 0; border-style: solid; border-color: var(--foo); }',
+		},
+		{
+			code: 'a { border-width: 0; border-style: solid; border-color: --foo(); }',
+		},
+		{
+			code: 'a { border-width: cycle(0 1px, 0); border-style: solid; border-color: red; }',
+		},
+		{
+			code: 'a { margin: FIRST-VALID(0 1px, 2px); margin-top: FIRST-VALID(0 1px, 2px); }',
+		},
+		{
+			code: 'a { margin: 0; margin: cycle(0, 1px); margin-top: 0; }',
+			description: 'longhand after a shorthand overridden by a whole-value function',
+		},
+		{
+			code: 'a { margin-top: var(--foo, cycle(0, 1px)); margin-right: 0; margin-bottom: 0; margin-left: 0; }',
+			description: 'whole-value function inside a fallback',
+		},
+		{
+			code: 'a { margin-top: if(media(print): cycle(0, 1px); else: 0); margin-right: 0; margin-bottom: 0; margin-left: 0; }',
+			description: 'whole-value function inside an if() branch',
+		},
 	],
 
 	reject: [
@@ -182,6 +209,45 @@ testRule({
 			},
 		},
 		{
+			code: 'a { margin-inline-start: 0; /* foo */ margin-inline-end: 0; }',
+			unfixable: true,
+			description: 'comment between longhands',
+			message: messages.expected('margin-inline'),
+		},
+		{
+			code: 'a { margin-inline-start: 0; margin-inline-end: 0; /* foo */ }',
+			unfixable: true,
+			description: 'comment after the last longhand on its line',
+			message: messages.expected('margin-inline'),
+		},
+		{
+			code: 'a { margin-inline-start: 0; margin-inline-end: 0 /* foo */; }',
+			unfixable: true,
+			description: 'comment inside a longhand',
+			message: messages.expected('margin-inline'),
+		},
+		{
+			code: stripIndent`
+				a {
+					margin-inline-start: 0;
+					margin-inline-end: 0;
+					/* foo */
+				}
+			`,
+			fixed: stripIndent`
+				a {
+					margin-inline: 0 0;
+					/* foo */
+				}
+			`,
+			description: 'comment on the line after the last longhand',
+			message: messages.expected('margin-inline'),
+			fix: {
+				range: [18, 48],
+				text: ': 0',
+			},
+		},
+		{
 			code: 'a { font-style: italic; font-variant: normal; font-weight: bold; font-size: .8em; font-family: Arial; line-height: 1.2; font-stretch: normal; }',
 			fixed: 'a { font: italic normal bold normal .8em/1.2 Arial; }',
 			message: messages.expected('font'),
@@ -219,6 +285,53 @@ testRule({
 			fix: {
 				range: [14, 70],
 				text: ': 7px double',
+			},
+		},
+		{
+			code: 'a { border-width: 0; border-style: solid; border-color: red; }',
+			fixed: 'a { border: 0 solid red; }',
+			message: messages.expected('border'),
+			line: 1,
+			column: 5,
+			endLine: 1,
+			endColumn: 61,
+			fix: {
+				range: [10, 55],
+				text: ': 0 solid',
+			},
+		},
+		{
+			code: 'a { border-width: 0; border-style: solid; border-color: rgb(var(--foo)); }',
+			fixed: 'a { border: 0 solid rgb(var(--foo)); }',
+			description: 'var() inside a function',
+			message: messages.expected('border'),
+			fix: {
+				range: [10, 55],
+				text: ': 0 solid',
+			},
+		},
+		{
+			code: 'a { border-image: url(example.com); color: red; border-width: 0; border-style: solid; border-color: red; }',
+			unfixable: true,
+			message: messages.expected('border'),
+		},
+		{
+			code: 'a { border-width: 0; border-top: 0; border-style: solid; border-color: red; }',
+			unfixable: true,
+			message: messages.expected('border'),
+		},
+		{
+			code: 'a { border-width: 0; border-inline-width: 0; border-style: solid; border-color: red; }',
+			unfixable: true,
+			message: messages.expected('border'),
+		},
+		{
+			code: 'a { border-width: 0; border-image: url(example.com); border-style: solid; border-color: red; }',
+			fixed: 'a { border: 0 solid red; border-image: url(example.com); }',
+			message: messages.expected('border'),
+			fix: {
+				range: [10, 91],
+				text: ': 0 solid red; border-image: url(example.com)',
 			},
 		},
 		{
@@ -1154,6 +1267,30 @@ testRule({
 				text: '',
 			},
 		},
+		{
+			code: 'a { margin: 0; margin-left: 0 /* foo */; }',
+			unfixable: true,
+			description: 'comment inside a redundant longhand',
+			message: messages.unexpectedLonghand('margin-left', 'margin'),
+		},
+		{
+			code: 'a { margin: 0; margin-left: 0; /* foo */ }',
+			unfixable: true,
+			description: 'comment after a redundant longhand on its line',
+			message: messages.unexpectedLonghand('margin-left', 'margin'),
+		},
+		{
+			code: stripIndent`
+				a {
+					margin: 0;
+					/* foo */
+					margin-left: 0;
+				}
+			`,
+			unfixable: true,
+			description: 'comment before a redundant longhand',
+			message: messages.unexpectedLonghand('margin-left', 'margin'),
+		},
 	],
 });
 
@@ -1274,6 +1411,18 @@ testRule({
 		{
 			code: '<a style="margin-left: 10px; margin-right: 10px; margin-top: 20px; margin-bottom: 30px;"></a>',
 			message: messages.expected('margin'),
+		},
+	],
+});
+
+testRule({
+	ruleName,
+	config: [true],
+	customSyntax: 'postcss-scss',
+
+	accept: [
+		{
+			code: 'a { border-width: $foo; border-style: solid; border-color: red; }',
 		},
 	],
 });

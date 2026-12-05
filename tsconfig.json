@@ -3,10 +3,9 @@
 		"*.ts"
 	],
 	"compilerOptions": {
-		"target": "es2019",
+		"target": "es2024",
 		"module": "nodenext",
 		"noEmit": true,
-		"alwaysStrict": true,
 		"exactOptionalPropertyTypes": true,
 		"noImplicitAny": true,
 		"noImplicitOverride": true,
